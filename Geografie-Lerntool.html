@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geografie-Trainer • 6. Klasse</title>
+  <style>
+    :root {
+      --bg: #FBF7F0;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EDE1;
+      --surface-hover: #EFE5D4;
+      --primary: #2A5243;
+      --primary-dark: #1E3D31;
+      --primary-light: #E4EFEA;
+      --accent: #E3A83B;
+      --accent-light: #FBF1DC;
+      --danger: #D96846;
+      --danger-light: #FCEAE5;
+      --text: #2B2B2B;
+      --text-muted: #665E53;
+      --border: #E5DBCB;
+      --shadow-sm: 0 2px 8px rgba(42, 82, 67, 0.06);
+      --shadow-md: 0 10px 30px rgba(42, 82, 67, 0.09);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 48px;
+      line-height: 1.5;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(227, 168, 59, 0.09) 0%, transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(42, 82, 67, 0.08) 0%, transparent 45%);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 780px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 8px 0;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: #8C6011;
+      border: 1px solid #EED49B;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      color: var(--primary);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Cards & Views */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 4vw, 30px);
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-block {
+      margin-bottom: 24px;
+    }
+
+    /* Topic Selection Grid */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .topic-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .topic-card:hover {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .topic-card.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topic-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .topic-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topic-emoji {
+      font-size: 1.5rem;
+    }
+
+    .topic-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .topic-card.selected .topic-check {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .topic-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .topic-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Sub-options toggle (Kleinstaaten) */
+    .sub-toggle {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .sub-toggle input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Option Pills */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(42, 82, 67, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(217, 104, 70, 0.25);
+    }
+
+    .btn-danger:hover {
+      background: #C15535;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Inline Message Box (instead of alert) */
+    .inline-msg {
+      background: var(--danger-light);
+      color: #9A3B1E;
+      border: 1px solid #F0C2B5;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    /* Quiz Top Bar */
+    .quiz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-counter {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-stats-mini {
+      display: flex;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .stat-chip {
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .stat-chip.ok {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .stat-chip.err {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #3F7A64);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Question Box */
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .category-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: #8C6011;
+      border: 1px solid #EED49B;
+    }
+
+    .mode-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .question-text {
+      font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .question-sub {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    /* Multiple Choice Grid */
+    .mc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .mc-btn {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #CFC0A8;
+      transform: translateY(-1px);
+    }
+
+    .mc-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .mc-btn.correct {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .mc-btn.correct .mc-letter {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .mc-btn.wrong {
+      background: var(--danger-light);
+      border-color: var(--danger);
+      color: #8D3117;
+    }
+
+    .mc-btn.wrong .mc-letter {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .mc-btn:disabled {
+      cursor: default;
+    }
+
+    /* Text Input Mode */
+    .input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .answer-input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(42, 82, 67, 0.12);
+    }
+
+    .hint-btn {
+      align-self: flex-start;
+      background: none;
+      border: none;
+      color: #9C6D16;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .hint-box {
+      background: var(--accent-light);
+      border: 1px solid #EED49B;
+      color: #7D540E;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+
+    /* True/False Grid */
+    .tf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .tf-btn {
+      padding: 20px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tf-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .tf-btn.correct {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .tf-btn.wrong {
+      background: var(--danger-light);
+      border-color: var(--danger);
+      color: #8D3117;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-box.ok {
+      background: var(--primary-light);
+      border-color: #B9D4C8;
+      color: var(--primary-dark);
+    }
+
+    .feedback-box.err {
+      background: var(--danger-light);
+      border-color: #F0C2B5;
+      color: #8D3117;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-detail {
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .quiz-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Results Screen */
+    .result-hero {
+      text-align: center;
+      padding: 10px 0 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .result-emoji {
+      font-size: 3.4rem;
+      margin-bottom: 6px;
+    }
+
+    .result-grade {
+      display: inline-block;
+      background: var(--accent-light);
+      color: #8C6011;
+      border: 1px solid #EED49B;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .result-hero h2 {
+      font-size: 1.7rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .result-hero p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .summary-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .summary-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .summary-num.ok { color: var(--primary); }
+    .summary-num.err { color: var(--danger); }
+
+    .summary-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 4px;
+    }
+
+    /* Mistake List */
+    .mistake-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .mistake-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .mistake-cat {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mistake-q {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .mistake-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+    }
+
+    .ans-wrong {
+      color: #B03E1F;
+      font-weight: 600;
+    }
+
+    .ans-right {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .mistake-note {
+      margin-top: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .result-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .tf-grid {
+        grid-template-columns: 1fr;
+      }
+      .mc-grid {
+        grid-template-columns: 1fr;
+      }
+      .quiz-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="badge-top">🧭 Klassenarbeit-Training • 6. Klasse</div>
+      <h1>Geografie-Trainer</h1>
+      <p>Europa, Gebirge &amp; Flüsse Deutschlands und unsere Nachbarländer</p>
+    </header>
+
+    <!-- START / SETUP VIEW -->
+    <main id="setupView" class="card">
+      <div id="setupError" class="inline-msg hidden"></div>
+
+      <div class="section-block">
+        <div class="section-title">1. Themenbereiche wählen (kombiniert möglich)</div>
+        <div class="topic-grid">
+          <label class="topic-card selected" data-topic="europe">
+            <input type="checkbox" checked />
+            <div class="topic-card-top">
+              <span class="topic-emoji">🌍</span>
+              <span class="topic-check">✓</span>
+            </div>
+            <div class="topic-title">Europa: Länder &amp; Hauptstädte</div>
+            <div class="topic-desc">Alle wichtigen europäischen Länder inkl. Hauptstädten.</div>
+          </label>
+
+          <label class="topic-card selected" data-topic="germany">
+            <input type="checkbox" checked />
+            <div class="topic-card-top">
+              <span class="topic-emoji">⛰️</span>
+              <span class="topic-check">✓</span>
+            </div>
+            <div class="topic-title">Deutschland: Gebirge &amp; Flüsse</div>
+            <div class="topic-desc">Lage, Typ, höchste Berge, Mündungen &amp; Verlauf.</div>
+          </label>
+
+          <label class="topic-card selected" data-topic="neighbors">
+            <input type="checkbox" checked />
+            <div class="topic-card-top">
+              <span class="topic-emoji">🗺️</span>
+              <span class="topic-check">✓</span>
+            </div>
+            <div class="topic-title">Nachbarländer Deutschlands</div>
+            <div class="topic-desc">Größte Gebirge &amp; Flüsse der 9 Nachbarstaaten.</div>
+          </label>
+        </div>
+
+        <label class="sub-toggle">
+          <input type="checkbox" id="includeMicrostates" />
+          <span>Kleinstaaten Europas mit einbeziehen (Monaco, Andorra, San Marino, Vatikanstadt, Liechtenstein)</span>
+        </label>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">2. Abfrage-Modus wählen</div>
+        <div class="pill-group" id="modeGroup">
+          <button type="button" class="pill-btn active" data-value="mix">🔀 Mix (abwechselnd)</button>
+          <button type="button" class="pill-btn" data-value="mc">🔘 Multiple Choice</button>
+          <button type="button" class="pill-btn" data-value="input">⌨️ Eingabe (Eintippen)</button>
+          <button type="button" class="pill-btn" data-value="tf">⚖️ Richtig / Falsch</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">3. Richtung bei Europa-Hauptstädten</div>
+        <div class="pill-group" id="directionGroup">
+          <button type="button" class="pill-btn active" data-value="both">↔️ Gemischt</button>
+          <button type="button" class="pill-btn" data-value="countryToCapital">Land → Hauptstadt</button>
+          <button type="button" class="pill-btn" data-value="capitalToCountry">Hauptstadt → Land</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">4. Anzahl der Fragen</div>
+        <div class="pill-group" id="countGroup">
+          <button type="button" class="pill-btn" data-value="10">10 Fragen</button>
+          <button type="button" class="pill-btn active" data-value="20">20 Fragen</button>
+          <button type="button" class="pill-btn" data-value="30">30 Fragen</button>
+          <button type="button" class="pill-btn" data-value="all">Alle verfügbaren</button>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn btn-primary btn-full">🚀 Quiz starten</button>
+    </main>
+
+    <!-- QUIZ VIEW -->
+    <section id="quizView" class="card hidden">
+      <div class="quiz-topbar">
+        <div class="quiz-counter" id="quizCounter">Frage 1 von 20</div>
+        <div class="quiz-stats-mini">
+          <span class="stat-chip ok" id="miniCorrect">✓ 0</span>
+          <span class="stat-chip err" id="miniWrong">✕ 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+
+      <div class="question-meta">
+        <span class="category-tag" id="questionCategory">🌍 Europa</span>
+        <span class="mode-tag" id="questionModeTag">Multiple Choice</span>
+      </div>
+
+      <h2 class="question-text" id="questionText">Frage lädt...</h2>
+      <p class="question-sub" id="questionSub"></p>
+
+      <div id="answerArea"></div>
+
+      <div id="feedbackBox" class="feedback-box hidden">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-detail" id="feedbackDetail"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button id="backToMenuBtn" class="btn btn-secondary">← Zurück zur Auswahl</button>
+        <button id="nextBtn" class="btn btn-primary hidden">Nächste Frage →</button>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="resultView" class="card hidden">
+      <div class="result-hero">
+        <div class="result-emoji" id="resultEmoji">🌟</div>
+        <div class="result-grade" id="resultGrade">Note 1 • Sehr gut!</div>
+        <h2 id="resultHeadline">Geschafft!</h2>
+        <p id="resultSubtext">Hier ist deine Auswertung.</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="summary-num" id="resTotal">0</div>
+          <div class="summary-label">Fragen</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-num ok" id="resCorrect">0</div>
+          <div class="summary-label">Richtig</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-num err" id="resWrong">0</div>
+          <div class="summary-label">Falsch</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-num" id="resPercent">0%</div>
+          <div class="summary-label">Erreicht</div>
+        </div>
+      </div>
+
+      <div id="mistakesSection" class="hidden">
+        <div class="section-title">❌ Diese Fragen waren falsch:</div>
+        <div class="mistake-list" id="mistakeList"></div>
+      </div>
+
+      <div class="result-buttons">
+        <button id="retryWrongBtn" class="btn btn-danger hidden">🔁 Nur falsche Fragen wiederholen</button>
+        <button id="restartBtn" class="btn btn-primary">↻ Neu starten</button>
+        <button id="resultToMenuBtn" class="btn btn-secondary">⚙️ Zurück zur Auswahl</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Offline nutzbar • Viel Erfolg bei der Klassenarbeit! 🍀
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATENBANK: Europa, Deutschland, Nachbarländer
+    // =========================================================================
+    const EUROPE_COUNTRIES = [
+      { country: "Deutschland", capital: "Berlin", alt: [] },
+      { country: "Frankreich", capital: "Paris", alt: [] },
+      { country: "Italien", capital: "Rom", alt: [] },
+      { country: "Spanien", capital: "Madrid", alt: [] },
+      { country: "Portugal", capital: "Lissabon", alt: [] },
+      { country: "Großbritannien", capital: "London", alt: ["Vereinigtes Königreich", "UK"] },
+      { country: "Irland", capital: "Dublin", alt: [] },
+      { country: "Niederlande", capital: "Amsterdam", alt: ["Holland"] },
+      { country: "Belgien", capital: "Brüssel", alt: [] },
+      { country: "Luxemburg", capital: "Luxemburg", alt: [] },
+      { country: "Schweiz", capital: "Bern", alt: [] },
+      { country: "Österreich", capital: "Wien", alt: [] },
+      { country: "Polen", capital: "Warschau", alt: [] },
+      { country: "Tschechien", capital: "Prag", alt: ["Tschechische Republik"] },
+      { country: "Slowakei", capital: "Bratislava", alt: ["Pressburg"] },
+      { country: "Ungarn", capital: "Budapest", alt: [] },
+      { country: "Slowenien", capital: "Ljubljana", alt: ["Laibach"] },
+      { country: "Kroatien", capital: "Zagreb", alt: ["Agram"] },
+      { country: "Bosnien-Herzegowina", capital: "Sarajevo", alt: ["Bosnien und Herzegowina", "Bosnien"] },
+      { country: "Serbien", capital: "Belgrad", alt: [] },
+      { country: "Montenegro", capital: "Podgorica", alt: [] },
+      { country: "Albanien", capital: "Tirana", alt: [] },
+      { country: "Nordmazedonien", capital: "Skopje", alt: ["Mazedonien"] },
+      { country: "Griechenland", capital: "Athen", alt: [] },
+      { country: "Bulgarien", capital: "Sofia", alt: [] },
+      { country: "Rumänien", capital: "Bukarest", alt: [] },
+      { country: "Moldawien", capital: "Chișinău", alt: ["Chisinau", "Kischinau", "Moldau"] },
+      { country: "Ukraine", capital: "Kiew", alt: ["Kyjiw", "Kyiv"] },
+      { country: "Belarus", capital: "Minsk", alt: ["Weißrussland"] },
+      { country: "Litauen", capital: "Vilnius", alt: ["Wilna"] },
+      { country: "Lettland", capital: "Riga", alt: [] },
+      { country: "Estland", capital: "Tallinn", alt: ["Reval"] },
+      { country: "Dänemark", capital: "Kopenhagen", alt: [] },
+      { country: "Norwegen", capital: "Oslo", alt: [] },
+      { country: "Schweden", capital: "Stockholm", alt: [] },
+      { country: "Finnland", capital: "Helsinki", alt: [] },
+      { country: "Island", capital: "Reykjavík", alt: ["Reykjavik"] },
+      { country: "Malta", capital: "Valletta", alt: [] },
+      { country: "Zypern", capital: "Nikosia", alt: [] }
+    ];
+
+    const EUROPE_MICROSTATES = [
+      { country: "Monaco", capital: "Monaco", alt: [] },
+      { country: "Andorra", capital: "Andorra la Vella", alt: [] },
+      { country: "San Marino", capital: "San Marino", alt: [] },
+      { country: "Vatikanstadt", capital: "Vatikanstadt", alt: ["Vatikan"] },
+      { country: "Liechtenstein", capital: "Vaduz", alt: [] }
+    ];
+
+    const GERMANY_MOUNTAINS = [
+      { name: "Alpen (Bayerische Alpen)", region: "Südbayern", peak: "Zugspitze (2.962 m)", note: "Höchstes Gebirge Deutschlands an der Grenze zu Österreich." },
+      { name: "Schwarzwald", region: "Baden-Württemberg", peak: "Feldberg (1.493 m)", note: "Höchstes deutsches Mittelgebirge im Südwesten." },
+      { name: "Bayerischer Wald", region: "Ostbayern", peak: "Großer Arber (1.456 m)", note: "Liegt an der Grenze zu Tschechien." },
+      { name: "Harz", region: "Niedersachsen, Sachsen-Anhalt, Thüringen", peak: "Brocken (1.141 m)", note: "Höchstes Gebirge Norddeutschlands." },
+      { name: "Thüringer Wald", region: "Thüringen", peak: "Großer Beerberg (983 m)", note: "Bekannt für den Rennsteig." },
+      { name: "Erzgebirge", region: "Sachsen", peak: "Fichtelberg (1.215 m)", note: "Bildet eine natürliche Grenze zu Tschechien." },
+      { name: "Eifel", region: "Rheinland-Pfalz / NRW", peak: "Hohe Acht (747 m)", note: "Vulkanisches Mittelgebirge westlich des Rheins." },
+      { name: "Taunus", region: "Hessen", peak: "Großer Feldberg (879 m)", note: "Liegt nördlich von Frankfurt am Main." },
+      { name: "Odenwald", region: "Hessen / Baden-Württemberg / Bayern", peak: "Katzenbuckel (626 m)", note: "Zwischen Main, Neckar und Oberrhein." },
+      { name: "Westerwald", region: "Rheinland-Pfalz / Hessen / NRW", peak: "Fuchskaute (657 m)", note: "Zwischen Rhein, Lahn und Sieg." },
+      { name: "Rhön", region: "Hessen / Bayern / Thüringen", peak: "Wasserkuppe (950 m)", note: "Bekannt als 'Land der offenen Fernen'." },
+      { name: "Fichtelgebirge", region: "Nordbayern", peak: "Schneeberg (1.051 m)", note: "Quellgebiet von Main, Eger, Naab und Saale." },
+      { name: "Schwäbische Alb", region: "Baden-Württemberg", peak: "Lemberg (1.015 m)", note: "Kalksteingebirge nördlich der Donau." },
+      { name: "Fränkische Alb", region: "Bayern", peak: "Dürrenberg (656 m)", note: "Auch Fränkischer Jura genannt." },
+      { name: "Teutoburger Wald", region: "Niedersachsen / NRW", peak: "Barnacken (446 m)", note: "Bekannt durch die Varusschlacht und das Hermannsdenkmal." },
+      { name: "Hunsrück", region: "Rheinland-Pfalz", peak: "Erbeskopf (816 m)", note: "Zwischen Mosel, Nahe, Saar und Rhein." },
+      { name: "Rothaargebirge", region: "NRW / Hessen", peak: "Langenberg (843 m)", note: "Hier entspringt die Ruhr." },
+      { name: "Spessart", region: "Bayern / Hessen", peak: "Geiersberg (586 m)", note: "Waldreiches Mittelgebirge im Mainviereck." }
+    ];
+
+    const GERMANY_RIVERS = [
+      { name: "Rhein", end: "Nordsee", note: "Längster Fluss durch Deutschland (1.233 km gesamt)." },
+      { name: "Donau", end: "Schwarzes Meer", note: "Einziger großer deutscher Fluss, der nach Osten fließt." },
+      { name: "Elbe", end: "Nordsee", note: "Fließt unter anderem durch Dresden, Magdeburg und Hamburg." },
+      { name: "Weser", end: "Nordsee", note: "Entsteht in Hann. Münden aus Werra und Fulda." },
+      { name: "Oder", end: "Ostsee", note: "Bildet einen großen Teil der Grenze zu Polen." },
+      { name: "Main", end: "Rhein", note: "Wichtiger Nebenfluss des Rheins, fließt durch Frankfurt." },
+      { name: "Mosel", end: "Rhein", note: "Mündet bei Koblenz (Deutsches Eck) in den Rhein." },
+      { name: "Neckar", end: "Rhein", note: "Fließt durch Stuttgart und Heidelberg." },
+      { name: "Isar", end: "Donau", note: "Fließt mitten durch München." },
+      { name: "Inn", end: "Donau", note: "Mündet in Passau in die Donau." },
+      { name: "Saale", end: "Elbe", note: "Entspringt im Fichtelgebirge und fließt durch Jena & Halle." },
+      { name: "Havel", end: "Elbe", note: "Fließt durch Berlin-Spandau und Potsdam." },
+      { name: "Spree", end: "Havel", note: "Fließt durch den Spreewald und die Mitte Berlins." },
+      { name: "Ems", end: "Nordsee", note: "Fließt durch das Münsterland und Ostfriesland." },
+      { name: "Ruhr", end: "Rhein", note: "Namensgeber für das Ruhrgebiet." },
+      { name: "Lahn", end: "Rhein", note: "Fließt durch Marburg, Gießen und Limburg." },
+      { name: "Fulda", end: "Weser", note: "Vereinigt sich mit der Werra zur Weser." },
+      { name: "Werra", end: "Weser", note: "Vereinigt sich mit der Fulda zur Weser." }
+    ];
+
+    const NEIGHBOR_FEATURES = [
+      { country: "Polen", item: "Weichsel", type: "Fluss", note: "Längster Fluss Polens, fließt durch Krakau und Warschau in die Ostsee." },
+      { country: "Polen", item: "Warthe", type: "Fluss", note: "Größter Nebenfluss der Oder in Polen." },
+      { country: "Polen", item: "Hohe Tatra (Karpaten)", type: "Gebirge", note: "Höchstes Gebirge Polens im Süden an der Grenze zur Slowakei." },
+      { country: "Polen", item: "Sudeten", type: "Gebirge", note: "Grenzgebirge zwischen Polen und Tschechien." },
+      { country: "Tschechien", item: "Moldau", type: "Fluss", note: "Fließt durch Prag und mündet in die Elbe." },
+      { country: "Tschechien", item: "Böhmerwald", type: "Gebirge", note: "Waldreiches Grenzgebirge im Südwesten Tschechiens." },
+      { country: "Tschechien", item: "Riesengebirge", type: "Gebirge", note: "Höchstes Gebirge Tschechiens (Schneekoppe, 1.603 m)." },
+      { country: "Österreich", item: "Donau", type: "Fluss", note: "Wichtigster Fluss Österreichs, fließt durch Linz und Wien." },
+      { country: "Österreich", item: "Inn", type: "Fluss", note: "Fließt durch Tirol (Innsbruck) und mündet bei Passau in die Donau." },
+      { country: "Österreich", item: "Ostalpen (Großglockner)", type: "Gebirge", note: "Der Großglockner (3.798 m) ist der höchste Berg Österreichs." },
+      { country: "Schweiz", item: "Rhein", type: "Fluss", note: "Entspringt in den Schweizer Alpen und fließt durch Basel." },
+      { country: "Schweiz", item: "Rhone", type: "Fluss", note: "Entspringt am Rhonegletscher und fließt durch den Genfersee." },
+      { country: "Schweiz", item: "Aare", type: "Fluss", note: "Fließt durch die Schweizer Hauptstadt Bern." },
+      { country: "Schweiz", item: "Alpen (Dufourspitze)", type: "Gebirge", note: "Die Dufourspitze (4.634 m) ist der höchste Berg der Schweiz." },
+      { country: "Schweiz", item: "Jura", type: "Gebirge", note: "Kalksteingebirge im Nordwesten der Schweiz." },
+      { country: "Frankreich", item: "Seine", type: "Fluss", note: "Fließt durch Paris in den Ärmelkanal." },
+      { country: "Frankreich", item: "Loire", type: "Fluss", note: "Längster Fluss Frankreichs, berühmt für seine Schlösser." },
+      { country: "Frankreich", item: "Rhone", type: "Fluss", note: "Fließt durch Lyon ins Mittelmeer." },
+      { country: "Frankreich", item: "Garonne", type: "Fluss", note: "Fließt durch Südwestfrankreich (Bordeaux) in den Atlantik." },
+      { country: "Frankreich", item: "Alpen (Mont Blanc)", type: "Gebirge", note: "Der Mont Blanc (4.805 m) ist der höchste Berg der Alpen." },
+      { country: "Frankreich", item: "Pyrenäen", type: "Gebirge", note: "Bilden die natürliche Grenze zu Spanien." },
+      { country: "Frankreich", item: "Vogesen", type: "Gebirge", note: "Mittelgebirge im Osten Frankreichs gegenüber dem Schwarzwald." },
+      { country: "Frankreich", item: "Zentralmassiv", type: "Gebirge", note: "Großes vulkanisches Hochland in der Mitte Frankreichs." },
+      { country: "Belgien", item: "Maas", type: "Fluss", note: "Fließt durch Ostbelgien in Richtung Niederlande." },
+      { country: "Belgien", item: "Schelde", type: "Fluss", note: "Fließt unter anderem durch Antwerpen." },
+      { country: "Belgien", item: "Ardennen", type: "Gebirge", note: "Waldreiches Mittelgebirge im Südosten Belgiens." },
+      { country: "Niederlande", item: "Rhein (Waal / IJssel)", type: "Fluss", note: "Teilt sich in den Niederlanden in Waal, Lek und IJssel." },
+      { country: "Niederlande", item: "Maas", type: "Fluss", note: "Mündet gemeinsam mit dem Rhein in die Nordsee." },
+      { country: "Luxemburg", item: "Mosel", type: "Fluss", note: "Bildet die östliche Grenze Luxemburgs zu Deutschland." },
+      { country: "Luxemburg", item: "Sauer", type: "Fluss", note: "Längster Fluss Luxemburgs, mündet in die Mosel." },
+      { country: "Luxemburg", item: "Ösling (Ardennen)", type: "Gebirge", note: "Hügeliger Norden Luxemburgs als Teil der Ardennen." },
+      { country: "Dänemark", item: "Gudenå", type: "Fluss", note: "Längster Fluss Dänemarks auf der Halbinsel Jütland." },
+      { country: "Dänemark", item: "Yding Skovhøj", type: "Gebirge", note: "Dänemark ist sehr flach – der Yding Skovhøj ist nur ca. 172 m hoch." }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      topics: { europe: true, germany: true, neighbors: true },
+      includeMicrostates: false,
+      mode: "mix",
+      direction: "both",
+      count: "20",
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      mistakes: [],
+      answered: false
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickRandom(arr, exclude = []) {
+      const pool = arr.filter((x) => !exclude.includes(x));
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function getDistractors(pool, correct, n = 3) {
+      const unique = [...new Set(pool)].filter(
+        (x) => normalizeText(x) !== normalizeText(correct)
+      );
+      return shuffle(unique).slice(0, n);
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/ä/g, "ae")
+        .replace(/ö/g, "oe")
+        .replace(/ü/g, "ue")
+        .replace(/ß/g, "ss")
+        .replace(/[șş]/g, "s")
+        .replace(/[íìî]/g, "i")
+        .replace(/[-–—]/g, " ")
+        .replace(/\s+/g, " ");
+    }
+
+    function matchesAnswer(userInput, acceptedAnswers) {
+      const normUser = normalizeText(userInput);
+      if (!normUser) return false;
+      return acceptedAnswers.some((ans) => {
+        const normAns = normalizeText(ans);
+        if (normUser === normAns) return true;
+        // Auch ohne Umlaut-Umschreibung erlauben
+        const rawUser = userInput.trim().toLowerCase().replace(/\s+/g, " ");
+        const rawAns = ans.trim().toLowerCase().replace(/\s+/g, " ");
+        return rawUser === rawAns;
+      });
+    }
+
+    // =========================================================================
+    // QUESTION BUILDER
+    // =========================================================================
+    function buildQuestionPool() {
+      const pool = [];
+
+      // 1. EUROPA
+      if (state.topics.europe) {
+        const list = state.includeMicrostates
+          ? [...EUROPE_COUNTRIES, ...EUROPE_MICROSTATES]
+          : [...EUROPE_COUNTRIES];
+
+        const allCapitals = list.map((c) => c.capital);
+        const allCountries = list.map((c) => c.country);
+
+        list.forEach((item) => {
+          const askCountryToCapital =
+            state.direction === "countryToCapital"
+              ? true
+              : state.direction === "capitalToCountry"
+              ? false
+              : Math.random() < 0.5;
+
+          if (askCountryToCapital) {
+            const wrongCap = pickRandom(allCapitals, [item.capital]);
+            pool.push({
+              category: "🌍 Europa • Hauptstädte",
+              prompt: `Wie heißt die Hauptstadt von ${item.country}?`,
+              sub: "Länder & Hauptstädte Europas",
+              answer: item.capital,
+              accepted: [item.capital],
+              options: shuffle([item.capital, ...getDistractors(allCapitals, item.capital, 3)]),
+              tfStatement: `Die Hauptstadt von ${item.country} ist ${Math.random() < 0.5 ? item.capital : wrongCap}.`,
+              tfCorrect: null, // wird unten gesetzt
+              hint: `Die Hauptstadt beginnt mit „${item.capital.charAt(0)}“ und hat ${item.capital.length} Buchstaben.`,
+              note: `${item.capital} ist die Hauptstadt von ${item.country}.`
+            });
+          } else {
+            const wrongCountry = pickRandom(allCountries, [item.country]);
+            pool.push({
+              category: "🌍 Europa • Länder",
+              prompt: `${item.capital} ist die Hauptstadt welches Landes?`,
+              sub: "Länder & Hauptstädte Europas",
+              answer: item.country,
+              accepted: [item.country, ...(item.alt || [])],
+              options: shuffle([item.country, ...getDistractors(allCountries, item.country, 3)]),
+              tfStatement: `${item.capital} ist die Hauptstadt von ${Math.random() < 0.5 ? item.country : wrongCountry}.`,
+              tfCorrect: null,
+              hint: `Das Land beginnt mit „${item.country.charAt(0)}“.`,
+              note: `${item.capital} liegt in ${item.country}.`
+            });
+          }
+        });
+      }
+
+      // 2. DEUTSCHLAND: Gebirge & Flüsse
+      if (state.topics.germany) {
+        const allTypes = ["Fluss", "Gebirge"];
+        const allEnds = [...new Set(GERMANY_RIVERS.map((r) => r.end))];
+        const allMountainNames = GERMANY_MOUNTAINS.map((m) => m.name);
+
+        // Gebirge
+        GERMANY_MOUNTAINS.forEach((m) => {
+          const isTrue = Math.random() < 0.5;
+          // Frage Typ A: Typ erkennen
+          pool.push({
+            category: "⛰️ Deutschland • Gebirge",
+            prompt: `Ist „${m.name}“ ein Fluss oder ein Gebirge?`,
+            sub: `Lage: ${m.region}`,
+            answer: "Gebirge",
+            accepted: ["Gebirge", "Mittelgebirge", "Hochgebirge"],
+            options: shuffle(["Gebirge", "Fluss", "See", "Insel"]),
+            tfStatement: `${m.name} ist ein ${isTrue ? "Gebirge" : "Fluss"} in Deutschland.`,
+            tfCorrect: isTrue,
+            hint: `Denke an den höchsten Berg: ${m.peak}.`,
+            note: `${m.name} ist ein Gebirge (${m.region}). Höchster Berg: ${m.peak}.`
+          });
+
+          // Frage Typ B: Höchster Berg (für bekannte Gebirge)
+          const peakName = m.peak.split(" (")[0];
+          const allPeaks = GERMANY_MOUNTAINS.map((x) => x.peak.split(" (")[0]);
+          const peakTrue = Math.random() < 0.5;
+          const wrongPeak = pickRandom(allPeaks, [peakName]);
+          pool.push({
+            category: "⛰️ Deutschland • Höchster Berg",
+            prompt: `Wie heißt der höchste Berg im Gebirge „${m.name}“?`,
+            sub: `Lage: ${m.region}`,
+            answer: peakName,
+            accepted: [peakName],
+            options: shuffle([peakName, ...getDistractors(allPeaks, peakName, 3)]),
+            tfStatement: `Der höchste Berg im Gebirge „${m.name}“ ist der/die ${peakTrue ? peakName : wrongPeak}.`,
+            tfCorrect: peakTrue,
+            hint: `Der gesuchte Berg beginnt mit „${peakName.charAt(0)}“.`,
+            note: `${m.name}: Höchster Berg ist ${m.peak}. ${m.note}`
+          });
+        });
+
+        // Flüsse
+        GERMANY_RIVERS.forEach((r) => {
+          const endTrue = Math.random() < 0.5;
+          const wrongEnd = pickRandom(allEnds, [r.end]);
+          pool.push({
+            category: "🌊 Deutschland • Flüsse",
+            prompt: `Wohin mündet der Fluss „${r.name}“?`,
+            sub: "Flüsse Deutschlands",
+            answer: r.end,
+            accepted: [r.end],
+            options: shuffle([r.end, ...getDistractors(allEnds, r.end, 3)]),
+            tfStatement: `Der Fluss ${r.name} mündet in ${endTrue ? r.end : wrongEnd}.`,
+            tfCorrect: endTrue,
+            hint: `Beginnt mit „${r.end.charAt(0)}“.`,
+            note: `Die/Der ${r.name} mündet in ${r.end}. ${r.note}`
+          });
+
+          // Kurze Typ-Abfrage auch für Flüsse
+          const typeTrue = Math.random() < 0.5;
+          pool.push({
+            category: "🌊 Deutschland • Flüsse",
+            prompt: `Ist „${r.name}“ ein Fluss oder ein Gebirge?`,
+            sub: "Flüsse & Gebirge Deutschlands",
+            answer: "Fluss",
+            accepted: ["Fluss"],
+            options: shuffle(["Fluss", "Gebirge", "Bundesland", "Hauptstadt"]),
+            tfStatement: `${r.name} ist ein ${typeTrue ? "Fluss" : "Gebirge"} in Deutschland.`,
+            tfCorrect: typeTrue,
+            hint: `Mündet in ${r.end}.`,
+            note: `${r.name} ist ein Fluss in Deutschland. ${r.note}`
+          });
+        });
+      }
+
+      // 3. NACHBARLÄNDER
+      if (state.topics.neighbors) {
+        const allCountries = [...new Set(NEIGHBOR_FEATURES.map((f) => f.country))];
+        NEIGHBOR_FEATURES.forEach((f) => {
+          // Land erkennen
+          const isTrue = Math.random() < 0.5;
+          const wrongCountry = pickRandom(allCountries, [f.country]);
+          pool.push({
+            category: "🗺️ Nachbarländer",
+            prompt: `In welchem Nachbarland Deutschlands liegt „${f.item}“ (${f.type})?`,
+            sub: "Größte Gebirge & Flüsse der Nachbarstaaten",
+            answer: f.country,
+            accepted: [f.country],
+            options: shuffle([f.country, ...getDistractors(allCountries, f.country, 3)]),
+            tfStatement: `„${f.item}“ (${f.type}) befindet sich in ${isTrue ? f.country : wrongCountry}.`,
+            tfCorrect: isTrue,
+            hint: `Das Nachbarland beginnt mit „${f.country.charAt(0)}“.`,
+            note: `${f.item} (${f.type}) liegt in ${f.country}. ${f.note}`
+          });
+        });
+      }
+
+      // Für Europa-T/F-Aussagen das tfCorrect sauber berechnen
+      pool.forEach((q) => {
+        if (q.tfCorrect === null) {
+          q.tfCorrect = q.tfStatement.includes(q.answer);
+        }
+      });
+
+      return shuffle(pool);
+    }
+
+    function assignQuestionMode(q) {
+      if (state.mode === "mc") return "mc";
+      if (state.mode === "input") return "input";
+      if (state.mode === "tf") return "tf";
+      // mix
+      const modes = ["mc", "input", "tf"];
+      return modes[Math.floor(Math.random() * modes.length)];
+    }
+
+    // =========================================================================
+    // UI SETUP INTERACTIONS
+    // =========================================================================
+    document.querySelectorAll(".topic-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const cb = card.querySelector("input");
+        setTimeout(() => {
+          card.classList.toggle("selected", cb.checked);
+          state.topics[card.dataset.topic] = cb.checked;
+        }, 0);
+      });
+    });
+
+    $("includeMicrostates").addEventListener("change", (e) => {
+      state.includeMicrostates = e.target.checked;
+    });
+
+    function setupPillGroup(groupId, stateKey) {
+      const group = $(groupId);
+      group.querySelectorAll(".pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[stateKey] = btn.dataset.value;
+        });
+      });
+    }
+
+    setupPillGroup("modeGroup", "mode");
+    setupPillGroup("directionGroup", "direction");
+    setupPillGroup("countGroup", "count");
+
+    function showSetupError(msg) {
+      const el = $("setupError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function clearSetupError() {
+      $("setupError").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // QUIZ FLOW
+    // =========================================================================
+    function startQuiz(customQuestions = null) {
+      clearSetupError();
+
+      if (!customQuestions) {
+        if (!state.topics.europe && !state.topics.germany && !state.topics.neighbors) {
+          showSetupError("Bitte wähle mindestens einen Themenbereich aus!");
+          return;
+        }
+        const pool = buildQuestionPool();
+        const limit = state.count === "all" ? pool.length : Math.min(Number(state.count), pool.length);
+        state.questions = pool.slice(0, limit).map((q) => ({
+          ...q,
+          activeMode: assignQuestionMode(q)
+        }));
+      } else {
+        state.questions = shuffle(customQuestions).map((q) => ({
+          ...q,
+          activeMode: assignQuestionMode(q)
+        }));
+      }
+
+      state.currentIndex = 0;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      state.mistakes = [];
+
+      $("setupView").classList.add("hidden");
+      $("resultView").classList.add("hidden");
+      $("quizView").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      state.answered = false;
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+
+      $("quizCounter").textContent = `Frage ${state.currentIndex + 1} von ${total}`;
+      $("miniCorrect").textContent = `✓ ${state.correctCount}`;
+      $("miniWrong").textContent = `✕ ${state.wrongCount}`;
+      $("progressFill").style.width = `${(state.currentIndex / total) * 100}%`;
+
+      $("questionCategory").textContent = q.category;
+      const modeLabels = {
+        mc: "Multiple Choice",
+        input: "Eingabe",
+        tf: "Richtig oder Falsch"
+      };
+      $("questionModeTag").textContent = modeLabels[q.activeMode];
+
+      $("feedbackBox").classList.add("hidden");
+      $("nextBtn").classList.add("hidden");
+
+      const area = $("answerArea");
+      area.innerHTML = "";
+
+      if (q.activeMode === "tf") {
+        $("questionText").textContent = q.tfStatement;
+        $("questionSub").textContent = "Stimmt diese Aussage?";
+
+        const grid = document.createElement("div");
+        grid.className = "tf-grid";
+
+        const btnTrue = document.createElement("button");
+        btnTrue.className = "tf-btn";
+        btnTrue.innerHTML = "<span>✅</span><span>Richtig</span>";
+        btnTrue.onclick = () => handleTF(true, btnTrue, btnFalse, q);
+
+        const btnFalse = document.createElement("button");
+        btnFalse.className = "tf-btn";
+        btnFalse.innerHTML = "<span>❌</span><span>Falsch</span>";
+        btnFalse.onclick = () => handleTF(false, btnFalse, btnTrue, q);
+
+        grid.append(btnTrue, btnFalse);
+        area.appendChild(grid);
+      } else if (q.activeMode === "mc") {
+        $("questionText").textContent = q.prompt;
+        $("questionSub").textContent = q.sub;
+
+        const grid = document.createElement("div");
+        grid.className = "mc-grid";
+        const letters = ["A", "B", "C", "D"];
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "mc-btn";
+          btn.innerHTML = `<span class="mc-letter">${letters[idx]}</span><span>${opt}</span>`;
+          btn.onclick = () => handleMC(opt, btn, grid, q);
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      } else {
+        // Eingabe
+        $("questionText").textContent = q.prompt;
+        $("questionSub").textContent = q.sub;
+
+        const wrap = document.createElement("div");
+        wrap.className = "input-wrap";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "answer-input";
+        input.placeholder = "Antwort hier eintippen …";
+        input.autocomplete = "off";
+
+        const hintBtn = document.createElement("button");
+        hintBtn.type = "button";
+        hintBtn.className = "hint-btn";
+        hintBtn.textContent = "💡 Tipp anzeigen";
+
+        const hintBox = document.createElement("div");
+        hintBox.className = "hint-box hidden";
+        hintBox.textContent = q.hint;
+
+        hintBtn.onclick = () => {
+          hintBox.classList.toggle("hidden");
+        };
+
+        const submitBtn = document.createElement("button");
+        submitBtn.type = "button";
+        submitBtn.className = "btn btn-primary";
+        submitBtn.textContent = "Antwort prüfen";
+
+        const check = () => {
+          if (state.answered) return;
+          handleInput(input.value, input, submitBtn, q);
+        };
+
+        submitBtn.onclick = check;
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            if (!state.answered) check();
+            else goNext();
+          }
+        });
+
+        wrap.append(input, hintBtn, hintBox, submitBtn);
+        area.appendChild(wrap);
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function recordResult(isCorrect, userDisplayAnswer, rightDisplayAnswer, q) {
+      state.answered = true;
+      if (isCorrect) {
+        state.correctCount++;
+      } else {
+        state.wrongCount++;
+        state.mistakes.push({
+          question: q,
+          promptShown: q.activeMode === "tf" ? q.tfStatement : q.prompt,
+          userAnswer: userDisplayAnswer || "(keine Eingabe)",
+          correctAnswer: rightDisplayAnswer
+        });
+      }
+
+      $("miniCorrect").textContent = `✓ ${state.correctCount}`;
+      $("miniWrong").textContent = `✕ ${state.wrongCount}`;
+
+      const fb = $("feedbackBox");
+      fb.className = `feedback-box ${isCorrect ? "ok" : "err"}`;
+      $("feedbackTitle").textContent = isCorrect
+        ? ["🎉 Super gemacht!", "✨ Richtig!", "👏 Klasse!", "🌟 Genau so!"][Math.floor(Math.random() * 4)]
+        : "😅 Leider nicht ganz richtig";
+      $("feedbackDetail").textContent = isCorrect
+        ? q.note
+        : `Richtig wäre: ${rightDisplayAnswer}. — ${q.note}`;
+
+      const nextBtn = $("nextBtn");
+      nextBtn.textContent =
+        state.currentIndex + 1 === state.questions.length
+          ? "Auswertung ansehen →"
+          : "Nächste Frage →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function handleMC(selected, btn, grid, q) {
+      if (state.answered) return;
+      const isCorrect = normalizeText(selected) === normalizeText(q.answer);
+      grid.querySelectorAll(".mc-btn").forEach((b) => {
+        b.disabled = true;
+        const txt = b.querySelector("span:last-child").textContent;
+        if (normalizeText(txt) === normalizeText(q.answer)) {
+          b.classList.add("correct");
+        }
+      });
+      if (!isCorrect) btn.classList.add("wrong");
+      recordResult(isCorrect, selected, q.answer, q);
+    }
+
+    function handleTF(choice, chosenBtn, otherBtn, q) {
+      if (state.answered) return;
+      const isCorrect = choice === q.tfCorrect;
+      chosenBtn.disabled = true;
+      otherBtn.disabled = true;
+      chosenBtn.classList.add(isCorrect ? "correct" : "wrong");
+      if (!isCorrect) otherBtn.classList.add("correct");
+      recordResult(
+        isCorrect,
+        choice ? "Richtig" : "Falsch",
+        q.tfCorrect ? "Richtig" : "Falsch",
+        q
+      );
+    }
+
+    function handleInput(val, input, submitBtn, q) {
+      const isCorrect = matchesAnswer(val, q.accepted);
+      input.disabled = true;
+      submitBtn.disabled = true;
+      input.style.borderColor = isCorrect ? "var(--primary)" : "var(--danger)";
+      input.style.background = isCorrect ? "var(--primary-light)" : "var(--danger-light)";
+      recordResult(isCorrect, val.trim(), q.answer, q);
+    }
+
+    function goNext() {
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // =========================================================================
+    // RESULTS VIEW
+    // =========================================================================
+    function getGradeInfo(percent) {
+      if (percent >= 92) return { grade: "Note 1 • Sehr gut!", emoji: "🏆", text: "Absolut top! Du bist bestens für die Klassenarbeit vorbereitet." };
+      if (percent >= 80) return { grade: "Note 2 • Gut!", emoji: "🌟", text: "Starke Leistung! Schau dir nur kurz die wenigen Fehler an." };
+      if (percent >= 65) return { grade: "Note 3 • Befriedigend", emoji: "👍", text: "Guter Weg! Eine kleine Wiederholung und du sitzt sicher im Sattel." };
+      if (percent >= 50) return { grade: "Note 4 • Ausreichend", emoji: "📚", text: "Schon ordentlich – wiederhole am besten die falschen Fragen!" };
+      return { grade: "Noch üben", emoji: "💪", text: "Kein Problem! Übung macht den Meister. Starte gleich eine Wiederholungsrunde." };
+    }
+
+    function showResults() {
+      $("quizView").classList.add("hidden");
+      $("resultView").classList.remove("hidden");
+
+      const total = state.questions.length;
+      const percent = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+      const info = getGradeInfo(percent);
+
+      $("resultEmoji").textContent = info.emoji;
+      $("resultGrade").textContent = info.grade;
+      $("resultSubtext").textContent = info.text;
+      $("resTotal").textContent = total;
+      $("resCorrect").textContent = state.correctCount;
+      $("resWrong").textContent = state.wrongCount;
+      $("resPercent").textContent = `${percent}%`;
+
+      const mistakesSec = $("mistakesSection");
+      const list = $("mistakeList");
+      const retryBtn = $("retryWrongBtn");
+      list.innerHTML = "";
+
+      if (state.mistakes.length > 0) {
+        mistakesSec.classList.remove("hidden");
+        retryBtn.classList.remove("hidden");
+
+        state.mistakes.forEach((m) => {
+          const item = document.createElement("div");
+          item.className = "mistake-item";
+          item.innerHTML = `
+            <div class="mistake-cat">${m.question.category}</div>
+            <div class="mistake-q">${m.promptShown}</div>
+            <div class="mistake-compare">
+              <div class="ans-wrong">✕ Deine Antwort: ${m.userAnswer}</div>
+              <div class="ans-right">✓ Richtige Antwort: ${m.correctAnswer}</div>
+            </div>
+            <div class="mistake-note">💡 ${m.question.note}</div>
+          `;
+          list.appendChild(item);
+        });
+      } else {
+        mistakesSec.classList.add("hidden");
+        retryBtn.classList.add("hidden");
+      }
+    }
+
+    // Event Bindings
+    $("startBtn").addEventListener("click", () => startQuiz());
+    $("nextBtn").addEventListener("click", goNext);
+
+    $("backToMenuBtn").addEventListener("click", () => {
+      $("quizView").classList.add("hidden");
+      $("setupView").classList.remove("hidden");
+    });
+
+    $("resultToMenuBtn").addEventListener("click", () => {
+      $("resultView").classList.add("hidden");
+      $("setupView").classList.remove("hidden");
+    });
+
+    $("restartBtn").addEventListener("click", () => startQuiz());
+
+    $("retryWrongBtn").addEventListener("click", () => {
+      const wrongQuestions = state.mistakes.map((m) => m.question);
+      startQuiz(wrongQuestions);
+    });
+  </script>
+</body>
+</html>
